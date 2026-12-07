@@ -4,12 +4,24 @@ const cors = require("cors")
 
 const app = express()
 
+app.set("trust proxy", 1)
 app.use(express.json())
 app.use(cookieParser())
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((url) => url.trim().replace(/\/+$/, "")) : [])
+]
+
 app.use(cors({
-    origin: [ "http://localhost:5173", "http://127.0.0.1:5173" ],
+    origin: allowedOrigins,
     credentials: true
 }))
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" })
+})
 
 /* require all the routes here */
 const authRouter = require("./routes/auth.routes")
